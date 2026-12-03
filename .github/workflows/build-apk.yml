@@ -12,7 +12,8 @@ jobs:
       contents: write # Release তৈরি করার পারমিশন
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -21,6 +22,10 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      # ওপরের এই স্টেপটা জরুরি, এটা মিসিং অ্যান্ড্রয়েড ফোল্ডারগুলো তৈরি করবে
+      - name: Generate missing platform folders
+        run: flutter create . --platforms=android
 
       - name: Build APK
         run: flutter build apk --release
