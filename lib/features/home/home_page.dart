@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
+import '../../core/utils/update_checker.dart'; // <-- নতুন যোগ হলো
 import 'widgets/brand_header.dart';
 import 'widgets/eyebrow.dart';
 import 'widgets/premium_hero.dart';
@@ -10,7 +11,7 @@ import 'widgets/daily_card.dart';
 import 'widgets/lab_banner.dart';
 import '../learn/daily_discovery_sheet.dart';
 
-class HomePage extends StatelessWidget {
+class HomePage extends StatefulWidget {
   final VoidCallback onExplore, onLab, onLearn;
   const HomePage({
     super.key,
@@ -18,6 +19,22 @@ class HomePage extends StatelessWidget {
     required this.onLab,
     required this.onLearn,
   });
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  @override
+  void initState() {
+    super.initState();
+    // অ্যাপ চালু হওয়ার ২ সেকেন্ড পর আপডেট চেক করবে
+    Future.delayed(const Duration(seconds: 2), () {
+      if (mounted) {
+        checkForAppUpdates(context);
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) => CustomScrollView(
@@ -45,27 +62,27 @@ class HomePage extends StatelessWidget {
                         fontSize: 12,
                         letterSpacing: .35)),
                 const SizedBox(height: 20),
-                PremiumHero(onTap: onExplore),
+                PremiumHero(onTap: widget.onExplore),
                 const SizedBox(height: 30),
                 SectionTitle(
                   title: 'Pick up where you left off',
                   action: 'View all',
-                  onTap: onLearn,
+                  onTap: widget.onLearn,
                 ),
                 const SizedBox(height: 14),
-                ContinueCard(onTap: onLearn),
+                ContinueCard(onTap: widget.onLearn),
                 const SizedBox(height: 30),
                 SectionTitle(
                   title: 'Explore the universe',
                   action: 'All subjects',
-                  onTap: onExplore,
+                  onTap: widget.onExplore,
                 ),
                 const SizedBox(height: 14),
-                SubjectGrid(onTap: onExplore),
+                SubjectGrid(onTap: widget.onExplore),
                 const SizedBox(height: 28),
                 DailyCard(onTap: () => showDailyDiscovery(context)),
                 const SizedBox(height: 18),
-                LabBanner(onTap: onLab),
+                LabBanner(onTap: widget.onLab),
               ]),
             ),
           ),
