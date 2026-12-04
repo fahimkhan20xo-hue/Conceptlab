@@ -14,6 +14,11 @@ class ProgressState {
       );
 }
 
+// SharedPreferences এর জন্য গ্লোবাল প্রোভাইডার
+final sharedPrefsProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError('sharedPrefsProvider must be overridden in main.dart');
+});
+
 class ProgressNotifier extends StateNotifier<ProgressState> {
   final SharedPreferences prefs;
 
@@ -21,22 +26,17 @@ class ProgressNotifier extends StateNotifier<ProgressState> {
       : super(ProgressState(
           subject: 'PHYSICS  /  FUNDAMENTALS',
           topic: 'Gravity & Motion',
-          value: prefs.getDouble('gravity_progress') ?? 0.7, // ডিফল্ট ৭০%
+          value: prefs.getDouble('gravity_progress') ?? 0.7,
         ));
 
   void update(double newValue) {
     final clamped = newValue.clamp(0.0, 1.0);
     state = state.copyWith(value: clamped);
-    prefs.setDouble('gravity_progress', clamped); // মোবাইলে সেভ হয়ে থাকবে
+    prefs.setDouble('gravity_progress', clamped);
   }
 }
 
-// SharedPreferences কে লোড করার জন্য FutureProvider
-final sharedPrefsProvider = FutureProvider<SharedPreferences>((ref) async {
-  return await SharedPreferences.getInstance();
-});
-
 final progressProvider = StateNotifierProvider<ProgressNotifier, ProgressState>((ref) {
-  final prefs = ref.watch(sharedPrefsProvider).value ?? throw UnimplementedError();
+  final prefs = ref.watch(sharedPrefsProvider);
   return ProgressNotifier(prefs);
 });
