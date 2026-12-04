@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'core/theme/app_colors.dart';
-import 'features/learn/progress_provider.dart'; // <-- নতুন যোগ করো
+import 'features/learn/progress_provider.dart';
 import 'features/navigation/main_navigation.dart';
 
 void main() async {
@@ -12,7 +12,8 @@ void main() async {
   runApp(
     ProviderScope(
       overrides: [
-        sharedPrefsProvider.overrideWithValue(AsyncValue.data(prefs)),
+        // এখানে Provider কে ঠিকমতো ওভাররাইড করা হয়েছে
+        sharedPrefsProvider.overrideWithValue(prefs),
       ],
       child: const ConceptLabApp(),
     ),
