@@ -10,8 +10,8 @@ class ContinueCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // এখানে আমরা Gravity & Motion কনসেপ্টটা দেখাচ্ছি
-    const concept = sampleConcepts[3]; // Gravity & Motion
+    // এখান থেকে const সরিয়ে দেওয়া হয়েছে
+    final concept = sampleConcepts[3]; // Gravity & Motion
     final progress = ref.watch(progressProvider)[concept.id] ?? 0.0;
 
     return Material(
