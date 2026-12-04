@@ -4,9 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../theme/app_colors.dart';
 
-Future<void> checkForAppUpdates(BuildContext context) async {
+Future<void> checkForAppUpdates(BuildContext context, {bool forceShow = false}) async {
   try {
-    // গিটহাব থেকে লেটেস্ট রিলিজ চেক করা
     final response = await http.get(
       Uri.parse('https://api.github.com/repos/fahimkhan20xo-hue/Conceptlab/releases/latest'),
     );
@@ -15,13 +14,14 @@ Future<void> checkForAppUpdates(BuildContext context) async {
       final data = jsonDecode(response.body);
       final latestVersion = (data['tag_name'] ?? '').toString().replaceAll('v', '');
       
-      // তোমার অ্যাপের বর্তমান ভার্সন
-      const currentVersion = '0.1.1';
+      // নতুন আপডেটের সাথে মিল রেখে ভার্সন সেট করা হলো
+      const currentVersion = '0.1.2'; 
       
       final prefs = await SharedPreferences.getInstance();
       final isDismissed = prefs.getBool('update_dismissed_$latestVersion') ?? false;
 
-      if (latestVersion.isNotEmpty && latestVersion != currentVersion && !isDismissed) {
+      // forceShow true হলে সরাসরি দেখাবে (টেস্টের জন্য)
+      if (forceShow || (latestVersion.isNotEmpty && latestVersion != currentVersion && !isDismissed)) {
         if (!context.mounted) return;
         
         showDialog(
@@ -51,7 +51,6 @@ Future<void> checkForAppUpdates(BuildContext context) async {
               ),
               FilledButton(
                 onPressed: () {
-                  // এখানে ডাউনলোড লিংক দিতে পারো
                   if (ctx.mounted) Navigator.pop(ctx);
                 },
                 style: FilledButton.styleFrom(backgroundColor: C.blue),
@@ -61,9 +60,26 @@ Future<void> checkForAppUpdates(BuildContext context) async {
           ),
         );
       }
+    } else if (forceShow) {
+       // রিলিজ না থাকলেও টেস্টের জন্য ডায়ালগ দেখাবে
+       if (!context.mounted) return;
+       showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: C.panel,
+            title: const Text('Test Update', style: TextStyle(color: C.white)),
+            content: const Text('GitHub-এ এখনো কোনো Release তৈরি হয়নি। কিন্তু আপনার আপডেট চেকার ঠিকঠাক কাজ করছে!', style: TextStyle(color: C.muted)),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK', style: TextStyle(color: C.cyan))),
+            ],
+          ),
+       );
     }
   } catch (e) {
-    // চুপচাপ ফেল করবে, অ্যাপ ক্র্যাশ করবে না
-    debugPrint('Update check failed: $e');
+    if (forceShow && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Error: $e')),
+      );
+    }
   }
 }
