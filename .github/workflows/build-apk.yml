@@ -2,14 +2,14 @@ name: Build & Release APK
 
 on:
   push:
-    branches: [ "main" ] # তোমার ডিফল্ট ব্রাঞ্চ
+    branches: [ "main" ]
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # Release তৈরি করার পারমিশন
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -23,9 +23,11 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # ওপরের এই স্টেপটা জরুরি, এটা মিসিং অ্যান্ড্রয়েড ফোল্ডারগুলো তৈরি করবে
       - name: Generate missing platform folders
         run: flutter create . --platforms=android
+
+      - name: Generate App Icons
+        run: flutter pub run flutter_launcher_icons
 
       - name: Build APK
         run: flutter build apk --release
