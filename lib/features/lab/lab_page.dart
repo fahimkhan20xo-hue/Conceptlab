@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
-import '../../shared/page_shell.dart';
 
 class LabPage extends StatefulWidget {
   const LabPage({super.key});
@@ -10,122 +9,139 @@ class LabPage extends StatefulWidget {
 }
 
 class _LabPageState extends State<LabPage> {
-  double _gravity = 9.8; // পৃথিবীর মাধ্যাকর্ষণ
-  double _ballY = 0.0; // বলের অবস্থান (0 থেকে 1)
+  double _gravity = 9.8;
+  double _ballY = 0.0; // 0 থেকে 1.0 (1.0 মানে মাটিতে)
   bool _isDropping = false;
 
-  void _startSimulation() async {
-    setState(() {
-      _isDropping = true;
-      _ballY = 0.0;
-    });
+  void _startDrop() async {
+    if (_ballY >= 0.95) {
+      setState(() => _ballY = 0.0); // আবার উপরে তুলে দেবে
+    }
+    
+    setState(() => _isDropping = true);
 
-    // একটি সিম্পল ফিজিক্স সিমুলেশন (বল নিচে পড়ছে)
-    while (_isDropping && _ballY < 1.0) {
-      await Future.delayed(const Duration(milliseconds: 30));
+    while (_ballY < 1.0 && _isDropping) {
+      await Future.delayed(const Duration(milliseconds: 20));
       if (!mounted) return;
       setState(() {
-        // যত বেশি গ্র্যাভিটি, তত দ্রুত পড়বে
-        _ballY += (_gravity / 500); 
+        // মাধ্যাকর্ষণের গতি অনুযায়ী বল নিচে পড়বে
+        _ballY += (_gravity / 400);
+        if (_ballY > 1.0) _ballY = 1.0;
       });
     }
-
-    if (mounted) {
-      setState(() {
-        _ballY = 1.0;
-        _isDropping = false;
-      });
-    }
+    setState(() => _isDropping = false);
   }
 
   @override
   Widget build(BuildContext context) {
-    return PageShell(
-      eyebrow: 'LAB',
-      title: 'Test an idea.',
-      subtitle: 'Adjust variables and observe the outcome.',
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // সিমুলেশন এরিয়া
-          Container(
-            height: 250,
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: C.panel,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: C.line),
-            ),
-            child: Stack(
-              children: [
-                // স্থলভাগ (Ground)
-                Positioned(
-                  bottom: 0, left: 0, right: 0,
-                  child: Container(
-                    height: 10,
-                    decoration: const BoxDecoration(
-                      color: C.line,
-                      borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-                    ),
-                  ),
-                ),
-                // বল (Ball)
-                AnimatedPositioned(
-                  duration: const Duration(milliseconds: 50),
-                  curve: Curves.linear,
-                  bottom: 10 + (_ballY * 220), // বলের উচ্চতা
-                  left: MediaQuery.of(context).size.width / 2 - 50,
-                  child: Container(
-                    width: 40, height: 40,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: C.cyan,
-                      boxShadow: [
-                        BoxShadow(color: C.cyan.withValues(alpha: 0.5), blurRadius: 15)
-                      ],
-                    ),
-                  ),
-                ),
-                // ইনফো টেক্সট
-                Positioned(
-                  top: 16, left: 16,
-                  child: Text(
-                    'Gravity: ${_gravity.toStringAsFixed(1)} m/s²',
-                    style: const TextStyle(color: C.white, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 24),
-          
-          // কন্ট্রোল স্লাইডার
-          const Text('Adjust Gravity', style: TextStyle(color: C.white, fontSize: 14)),
-          Slider(
-            value: _gravity,
-            min: 1.6, // চাঁদের মাধ্যাকর্ষণ
-            max: 24.8, // বৃহস্পতির মাধ্যাকর্ষণ
-            activeColor: C.blue,
-            inactiveColor: C.line,
-            onChanged: (value) {
-              setState(() => _gravity = value);
-            },
-          ),
-          
-          const SizedBox(height: 20),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton.icon(
-              onPressed: _isDropping ? null : _startSimulation,
-              icon: const Icon(Icons.play_arrow),
-              label: const Text('Drop Object'),
-              style: FilledButton.styleFrom(
-                backgroundColor: C.blue,
-                padding: const EdgeInsets.symmetric(vertical: 16),
+    return Scaffold(
+      backgroundColor: C.bg,
+      appBar: AppBar(
+        backgroundColor: C.bg,
+        title: const Text('Virtual Lab', style: TextStyle(color: C.white, fontWeight: FontWeight.bold)),
+        elevation: 0,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            const Text('Drag the ball to the top, then let go!', style: TextStyle(color: C.muted, fontSize: 13)),
+            const SizedBox(height: 20),
+            // 🎯 ড্র্যাগ এরিয়া
+            Container(
+              height: 300,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: C.panel,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: C.line),
+              ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final maxHeight = constraints.maxHeight - 60;
+                  
+                  return Stack(
+                    children: [
+                      Positioned(
+                        top: 16, left: 16,
+                        child: Text('Gravity: ${_gravity.toStringAsFixed(1)} m/s²', style: const TextStyle(color: C.cyan, fontWeight: FontWeight.bold)),
+                      ),
+                      // 🟢 বল (Drag করা যাবে)
+                      Positioned(
+                        bottom: 20 + (_ballY * maxHeight),
+                        left: (constraints.maxWidth / 2) - 25,
+                        child: GestureDetector(
+                          onVerticalDragUpdate: _isDropping ? null : (details) {
+                            setState(() {
+                              // স্ক্রিনে টানলে বলের অবস্থান পরিবর্তন হবে
+                              _ballY -= details.delta.dy / maxHeight;
+                              _ballY = _ballY.clamp(0.0, 1.0);
+                            });
+                          },
+                          onVerticalDragEnd: _isDropping ? null : (_) => _startDrop(),
+                          child: Container(
+                            width: 50, height: 50,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: C.cyan,
+                              boxShadow: [BoxShadow(color: C.cyan.withValues(alpha: .5), blurRadius: 20)],
+                            ),
+                            child: const Icon(Icons.drag_handle, color: C.white),
+                          ),
+                        ),
+                      ),
+                      // মাটি
+                      Positioned(
+                        bottom: 0, left: 0, right: 0,
+                        child: Container(
+                          height: 15,
+                          decoration: BoxDecoration(
+                            color: C.line,
+                            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                }
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 30),
+            
+            // স্লাইডার
+            Row(
+              children: [
+                const Icon(Icons.arrow_downward, color: C.cyan, size: 20),
+                Expanded(
+                  child: Slider(
+                    value: _gravity,
+                    min: 1.6, max: 24.8,
+                    activeColor: C.blue,
+                    inactiveColor: C.line,
+                    onChanged: (val) => setState(() => _gravity = val),
+                  ),
+                ),
+                const Icon(Icons.arrow_upward, color: C.cyan, size: 20),
+              ],
+            ),
+            const Text('Adjust Gravity (Low to High)', style: TextStyle(color: C.muted, fontSize: 11)),
+            
+            const Spacer(),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                onPressed: _isDropping ? null : _startDrop,
+                icon: const Icon(Icons.play_arrow),
+                label: const Text('Drop Object', style: TextStyle(fontSize: 16)),
+                style: FilledButton.styleFrom(
+                  backgroundColor: C.blue,
+                  padding: const EdgeInsets.symmetric(vertical: 18),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
