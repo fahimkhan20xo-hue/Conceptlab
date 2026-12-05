@@ -15,6 +15,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -28,6 +34,16 @@ jobs:
 
       - name: Generate App Icons
         run: flutter pub run flutter_launcher_icons
+
+      # 👇 Gradle-এর এরর এড়াতে এই নতুন স্টেপগুলো যোগ করা হলো
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Configure Gradle to retry
+        run: |
+          echo "org.gradle.internal.repository.max.retries=5" >> android/gradle.properties
+          echo "org.gradle.internal.repository.initial.backoff=1000" >> android/gradle.properties
+          echo "org.gradle.internal.repository.max.backoff=10000" >> android/gradle.properties
 
       - name: Build APK
         run: flutter build apk --release
