@@ -28,10 +28,10 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    // অ্যাপ চালু হওয়ার ২ সেকেন্ড পর আপডেট চেক করবে (টেস্টের জন্য forceShow: true)
+    // এখানে forceShow: true ছিল, সেটা মুছে ফেলা হলো
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
-        checkForAppUpdates(context, forceShow: true); 
+        checkForAppUpdates(context); 
       }
     });
   }
